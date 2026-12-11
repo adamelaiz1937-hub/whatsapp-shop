@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WhatsApp Shop</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f4f7f5;color:#17251e}
+header{background:#075e46;color:white;padding:25px 18px}
+header h1{margin:0;font-size:25px}
+header p{margin-bottom:0}
+main{max-width:650px;margin:20px auto;padding:15px}
+.box{background:white;padding:18px;border-radius:15px;margin-bottom:18px}
+input{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:9px;font-size:15px}
+button{background:#087d50;color:white;border:0;padding:13px 18px;border-radius:9px;font-weight:bold;cursor:pointer}
+.product{background:white;border-radius:13px;padding:15px;margin:12px 0}
+.product img{width:100%;height:160px;object-fit:cover;border-radius:9px}
+.price{font-weight:bold;color:#087d50}
+small{color:#66736c}
+</style>
+</head>
+<body>
+<header>
+<h1>🛍️ WhatsApp Shop</h1>
+<p>Ta boutique en ligne, simplement.</p>
+</header>
+<main>
+<div class="box">
+<h2>⚙️ Ma boutique</h2>
+<label>Mon numéro WhatsApp (ex : 212612345678)</label>
+<input id="phone" placeholder="2126XXXXXXXX">
+<button onclick="savePhone()">Enregistrer</button>
+</div>
+
+<div class="box">
+<h2>➕ Ajouter un produit</h2>
+<input id="name" placeholder="Nom du produit">
+<input id="price" type="number" placeholder="Prix en DH">
+<input id="photo" placeholder="Lien de la photo (facultatif)">
+<button onclick="addProduct()">Ajouter le produit</button>
+</div>
+
+<h2>🛒 Mon catalogue</h2>
+<div id="products"></div>
+</main>
+
+<script>
+let items=JSON.parse(localStorage.getItem("items")||"[]");
+let phone=localStorage.getItem("phone")||"";
+document.getElementById("phone").value=phone;
+
+function savePhone(){
+ phone=document.getElementById("phone").value.replace(/\D/g,"");
+ localStorage.setItem("phone",phone);
+ alert("Numéro enregistré !");
+}
+
+function addProduct(){
+ let name=document.getElementById("name").value.trim();
+ let price=Number(document.getElementById("price").value);
+ let photo=document.getElementById("photo").value.trim();
+
+ if(!name||price<=0){alert("Entre un nom et un prix valide.");return;}
+
+ items.push({name,price,photo});
+ localStorage.setItem("items",JSON.stringify(items));
+
+ document.getElementById("name").value="";
+ document.getElementById("price").value="";
+ document.getElementById("photo").value="";
+ showProducts();
+}
+
+function showProducts(){
+ let area=document.getElementById("products");
+ area.innerHTML="";
+
+ if(items.length===0){
+ area.innerHTML="<p><small>Aucun produit pour le moment.</small></p>";
+ return;
+ }
+
+ items.forEach((item,index)=>{
+ let card=document.createElement("div");
+ card.className="product";
+
+ let title=document.createElement("h3");
+ title.textContent=item.name;
+ card.appendChild(title);
+
+ if(item.photo){
+ let img=document.createElement("img");
+ img.src=item.photo;
+ img.alt=item.name;
+ card.appendChild(img);
+ }
+
+ let price=document.createElement("p");
+ price.className="price";
+ price.textContent=item.price+" DH";
+ card.appendChild(price);
+
+ let order=document.createElement("button");
+ order.textContent="Commander sur WhatsApp";
+ order.onclick=()=>{
+ if(!phone){alert("Enregistre d'abord ton numéro WhatsApp.");return;}
+ let message="Bonjour, je souhaite commander : "+item.name+" au prix de "+item.price+" DH.";
+ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(message),"_blank");
+ };
+ card.appendChild(order);
+
+ let remove=document.createElement("button");
+ remove.textContent="Supprimer";
+ remove.style.background="#a83232";
+ remove.style.marginLeft="8px";
+ remove.onclick=()=>{
+ items.splice(index,1);
+ localStorage.setItem("items",JSON.stringify(items));
+ showProducts();
+ };
+ card.appendChild(remove);
+ area.appendChild(card);
+ });
+}
+
+showProducts();
+</script>
+</body>
+</html>
